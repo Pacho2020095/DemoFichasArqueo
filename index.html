@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Fichas de Monitoreo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <h1>Monitoreo</h1>
+        <p class="muted">Demo offline para VS Code</p>
+      </div>
+
+      <section class="panel compact">
+        <h2>Nuevo proyecto</h2>
+        <form id="projectForm" class="stack">
+          <label>
+            Nombre del proyecto
+            <input type="text" id="projectName" placeholder="Ej. Proyecto Michonik" required />
+          </label>
+          <label>
+            Responsable
+            <input type="text" id="projectOwner" placeholder="Ej. Ana Pérez" required />
+          </label>
+          <button type="submit">Crear proyecto</button>
+        </form>
+      </section>
+
+      <section class="panel compact grow">
+        <div class="section-title">
+          <h2>Proyectos</h2>
+          <span id="projectCount" class="badge">0</span>
+        </div>
+        <div id="projectList" class="project-list empty-list">
+          No hay proyectos aún.
+        </div>
+      </section>
+    </aside>
+
+    <main class="main-content">
+      <header class="hero panel">
+        <div>
+          <h2 id="currentProjectTitle">Selecciona o crea un proyecto</h2>
+          <p id="currentProjectMeta" class="muted">Cada proyecto conserva nombre y responsable para todas las fichas.</p>
+        </div>
+        <div class="header-actions">
+          <button id="btnNewEntry" disabled>Nueva ficha</button>
+          <button id="btnBulkGenerate" disabled>Generar varias</button>
+          <button id="btnExportCsv" disabled>Exportar CSV</button>
+          <button id="btnDeleteProject" class="danger" disabled>Eliminar proyecto</button>
+        </div>
+      </header>
+
+      <section id="dashboard" class="dashboard hidden">
+        <div class="stats-grid">
+          <article class="stat-card panel">
+            <span class="stat-label">Total fichas</span>
+            <strong id="statTotal">0</strong>
+          </article>
+          <article class="stat-card panel">
+            <span class="stat-label">Completas</span>
+            <strong id="statComplete">0</strong>
+          </article>
+          <article class="stat-card panel">
+            <span class="stat-label">Incompletas</span>
+            <strong id="statIncomplete">0</strong>
+          </article>
+          <article class="stat-card panel">
+            <span class="stat-label">Última actualización</span>
+            <strong id="statUpdated">-</strong>
+          </article>
+        </div>
+
+        <div class="workspace-grid">
+          <section class="panel">
+            <div class="section-title">
+              <h3>Fichas del proyecto</h3>
+              <div class="toolbar-inline">
+                <label class="inline-control">
+                  Filtro
+                  <select id="filterStatus">
+                    <option value="all">Todas</option>
+                    <option value="complete">Completas</option>
+                    <option value="incomplete">Incompletas</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div id="entriesList" class="entries-list empty-list">
+              Este proyecto aún no tiene fichas.
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="section-title">
+              <h3 id="formTitle">Formulario de ficha</h3>
+              <span id="editingBadge" class="badge hidden">Editando</span>
+            </div>
+
+            <form id="entryForm" class="entry-form hidden">
+              <input type="hidden" id="entryId" />
+
+              <div class="form-grid">
+                <label>
+                  Fecha
+                  <input type="date" id="fecha" required />
+                </label>
+
+                <label>
+                  Resultado
+                  <select id="resultado" required>
+                    <option value="">Selecciona</option>
+                    <option value="Positivo">Positivo</option>
+                    <option value="Negativo">Negativo</option>
+                  </select>
+                </label>
+
+                <label>
+                  Color
+                  <input type="text" id="color" placeholder="Ej. Café oscuro" />
+                </label>
+
+                <label>
+                  Área / Medidas
+                  <input type="text" id="areaMedidas" placeholder="Ej. 2x3 m" />
+                </label>
+
+                <label>
+                  Sitio
+                  <input type="text" id="sitio" placeholder="Sitio" required />
+                </label>
+
+                <label>
+                  Cuadrícula / Sector
+                  <input type="text" id="cuadriculaSector" placeholder="A-2" />
+                </label>
+
+                <label>
+                  Lote
+                  <input type="text" id="lote" placeholder="Lote" required />
+                </label>
+
+                <label>
+                  Nivel / Profundidad
+                  <input type="text" id="nivelProfundidad" placeholder="Ej. 20 cm" />
+                </label>
+
+                <label>
+                  Estrato
+                  <input type="text" id="estrato" placeholder="Estrato" required />
+                </label>
+
+                <label>
+                  Modo
+                  <select id="modo" required>
+                    <option value="">Selecciona</option>
+                    <option value="Monitoreo">Monitoreo</option>
+                    <option value="Raspado controlado">Raspado controlado</option>
+                    <option value="Otro">Otro</option>
+                  </select>
+                </label>
+
+                <label>
+                  Recolección de material
+                  <select id="recoleccionMaterial" required>
+                    <option value="">Selecciona</option>
+                    <option value="Todo">Todo</option>
+                    <option value="Grande">Grande</option>
+                    <option value="Diagnostico">Diagnóstico</option>
+                    <option value="Otro">Otro</option>
+                  </select>
+                </label>
+
+                <label>
+                  Clase de material
+                  <select id="claseMaterial" required>
+                    <option value="">Selecciona</option>
+                    <option value="Ceramica">Cerámica</option>
+                    <option value="Liticos">Líticos</option>
+                    <option value="Oseo">Óseo</option>
+                    <option value="Otro">Otro</option>
+                  </select>
+                </label>
+
+                <label>
+                  Cantidad
+                  <input type="number" id="cantidad" min="0" placeholder="0" />
+                </label>
+              </div>
+
+              <label>
+                Observaciones
+                <textarea id="observaciones" rows="4" placeholder="Escribe observaciones relevantes"></textarea>
+              </label>
+
+              <div class="form-actions">
+                <button type="submit">Guardar ficha</button>
+                <button type="button" id="btnCancelEdit" class="secondary">Cancelar</button>
+              </div>
+            </form>
+
+            <div id="formPlaceholder" class="placeholder-card">
+              Selecciona <strong>Nueva ficha</strong> para crear un registro manual o abre una ficha existente para editarla.
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="bulkDialog">
+    <form id="bulkForm" method="dialog" class="stack">
+      <div class="dialog-title-row">
+        <h3>Generar varias fichas</h3>
+        <button type="button" id="closeBulkDialog" class="icon-btn" aria-label="Cerrar">✕</button>
+      </div>
+
+      <p class="muted">
+        Llena los datos base que se repiten. Las fichas se crearán como incompletas para terminar luego.
+      </p>
+
+      <div class="form-grid">
+        <label>
+          Fecha base
+          <input type="date" id="bulkFecha" />
+        </label>
+
+        <label>
+          Sitio
+          <input type="text" id="bulkSitio" placeholder="Sitio común" />
+        </label>
+
+        <label>
+          Cuadrícula / Sector
+          <input type="text" id="bulkCuadriculaSector" placeholder="A-2" />
+        </label>
+
+        <label>
+          Modo
+          <select id="bulkModo">
+            <option value="">Sin definir</option>
+            <option value="Monitoreo">Monitoreo</option>
+            <option value="Raspado controlado">Raspado controlado</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </label>
+
+        <label>
+          Recolección de material
+          <select id="bulkRecoleccionMaterial">
+            <option value="">Sin definir</option>
+            <option value="Todo">Todo</option>
+            <option value="Grande">Grande</option>
+            <option value="Diagnostico">Diagnóstico</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </label>
+
+        <label>
+          Clase de material
+          <select id="bulkClaseMaterial">
+            <option value="">Sin definir</option>
+            <option value="Ceramica">Cerámica</option>
+            <option value="Liticos">Líticos</option>
+            <option value="Oseo">Óseo</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </label>
+
+        <label>
+          ¿Cuántas fichas?
+          <input type="number" id="bulkCount" min="1" max="200" value="5" required />
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit">Crear fichas</button>
+        <button type="button" id="cancelBulkDialog" class="secondary">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="entryCardTemplate">
+    <article class="entry-card">
+      <div class="entry-card-top">
+        <div class="entry-title-group">
+          <span class="status-indicator"></span>
+          <div>
+            <h4 class="entry-code"></h4>
+            <p class="entry-meta muted"></p>
+          </div>
+        </div>
+        <div class="entry-card-actions">
+          <button class="small-btn btn-edit">Editar</button>
+          <button class="small-btn btn-duplicate">Duplicar</button>
+          <button class="small-btn danger btn-delete">Eliminar</button>
+        </div>
+      </div>
+      <div class="entry-tags"></div>
+      <p class="entry-observation muted"></p>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
